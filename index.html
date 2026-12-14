@@ -383,6 +383,20 @@ button:disabled{opacity:.3;cursor:default}
 .outbid small{display:block;font-weight:500;font-size:13px;opacity:.9}
 .table .btrail i{font-size:1.1vw}.center-msg .outbid{font-size:1.5vw;margin-top:.4em}
 
+/* ---- buttons next to what they act on ---- */
+.inact{display:flex;gap:8px;width:100%;max-width:640px;margin:10px auto 0}
+.inact button{flex:1;font-size:18px;padding:10px 8px}
+.bpick .inact button{height:auto;padding:12px 8px;font-size:min(20px,8cqh);background:var(--gold);color:#1b1405}
+.bpick .inact button.ghost{background:rgba(255,255,255,.14);color:#fff}
+.inact button small{font-weight:600;opacity:.8;font-size:.75em;margin-left:.4em}
+/* ---- "tap here": the deck glows gold when it's yours ---- */
+.cutdeck.mine,.drawdeck.mine{box-shadow:0 0 0 4px #ffd54a,0 0 24px 8px rgba(255,213,74,.6);background:rgba(255,213,74,.18);border-radius:10px;padding:6px 12px}
+.taphint{font-size:20px;font-weight:800;color:#ffd54a;margin-top:8px;animation:tapnudge 1.2s ease-in-out infinite}
+@keyframes tapnudge{50%{transform:translateY(-4px)}}
+.drawdeck .taphint{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;animation:none}
+/* ---- swipe up: the card rises with your finger ---- */
+.fan .card.swiping{filter:drop-shadow(0 0 10px rgba(255,213,74,.9))}
+
 /* ---- your turn: the whole screen glows gold ---- */
 body.myturn::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9000;border:5px solid #ffd54a;
   box-shadow:inset 0 0 10px 2px rgba(255,213,74,.35);animation:turnglow 1.33s ease-in-out 3}
@@ -1847,12 +1861,12 @@ function gameScreen(S,G,me,seat){
   let center='',act='',status=esc(statusText(G,seat)),lay='';
   if(G.phase==='draw'||G.phase==='drawn'){
     center=drawArea(G,seat);
-    status=G.phase==='drawn'?(G.dealer===seat?'You deal first':N(G.players[G.dealer])+' deals first'):drawing?'Pick up a card':'Low card deals';
+    status=G.phase==='drawn'?(G.dealer===seat?'You deal first':N(G.players[G.dealer])+' deals first'):drawing?'👆 Tap the glowing deck to pick up a card':'Low card deals';
   }else if(G.phase==='cut'){
     center=`<div class="cmsg">${G.note?`<div class="note">${esc(G.note)}</div>`:''}<div class="big">${G.dealer===seat?'You deal':N(G.players[G.dealer])+' deals'}</div>`+
       `<div class="cutdeck ${myTurn?'mine':''}" ${myTurn?'onclick="cutAt(event)"':''}>${'<i></i>'.repeat(G.deckCount)}</div>`+
-      `<div class="small">${myTurn?'Tap the deck where you want to cut it — or knock.':N(G.players[G.turn])+' gets the cut'}</div></div>`;
-    if(myTurn)act=`<button class="ghost" onclick="send({t:'cut',at:0})">✊ Knock</button><button class="pulse" onclick="send({t:'cut',at:${Math.floor(G.deckCount/2)-4}+Math.floor(Math.random()*9)})">✂️ Cut</button>`;
+      `${myTurn?'<div class="taphint">👆 Tap the deck to cut it</div><div class="small">Tap where you want to cut — or knock.</div>':'<div class="small">'+N(G.players[G.turn])+' gets the cut</div>'}</div>`;
+    if(myTurn)center=center.replace(/<\/div>$/,'')+`<div class="inact"><button class="ghost" onclick="send({t:'cut',at:0})">✊ Knock</button><button class="pulse" onclick="send({t:'cut',at:${Math.floor(G.deckCount/2)-4}+Math.floor(Math.random()*9)})">✂️ Cut</button></div></div>`;
   }else if(G.phase==='bidding'){
     if(myTurn){
       const min=G.high?G.high.value:0;
@@ -1860,6 +1874,7 @@ function gameScreen(S,G,me,seat){
       act=`<button class="ghost" onclick="send({t:'bid',bid:'pass'})">Pass</button>`+
         (G.rules.nullo?`<button class="${pb&&pb.nullo?'picked':'ghost'}" ${min>=E.NULLO?'disabled':''} onclick="setBid(0)">Nullo</button>`:'')+
         `<button class="${pb?'pulse':''}" ${pb?'':'disabled'} onclick="send({t:'bid',bid:P.pendingBid})">${pb?(pb.inkle?'':'Bid ')+bidHTML(pb)+(pb.nullo||pb.inkle?'':' · '+E.bidValue(pb.n,pb.s))+' ▶':'Pick a bid'}</button>`;
+      center=center.replace(/<\/div>$/,'')+`<div class="inact">${act}</div></div>`;act='';
       if(G.high){ // say who has the high bid, and flag it when it's your partner
         const hs=G.high.seat,pard=G.np===4&&E.teamOf(G,hs)===E.teamOf(G,seat);
         status=`${pard?'🤝 ':''}${N(G.players[hs])} bid ${bidHTML(G.high)}<div class="sub2">${pard?'That’s your partner — pass, or bid over him':'Beat it or pass'}</div>`;
@@ -2000,7 +2015,7 @@ document.addEventListener('pointerdown',e=>{
     return;}
   if(!FAN.N)return;
   const card=t.closest('.card');
-  FAN.down=true;FAN.drag=false;FAN.moved=false;FAN.fresh=false;FAN.f=null;FAN.sx=e.clientX;FAN.downId=null;
+  FAN.down=true;FAN.drag=false;FAN.moved=false;FAN.fresh=false;FAN.f=null;FAN.sx=e.clientX;FAN.sy=e.clientY;FAN.vert=false;FAN.dy=0;FAN.downId=null;
   if(card){
     FAN.downId=card.dataset.id;FAN.f0=[...w.children].indexOf(card);
     if(w.dataset.multi!=='1'&&P.armed!==FAN.downId){P.armed=P.focusId=FAN.downId;FAN.fresh=true;rerender();} // first press: pick it up, and it stays big
@@ -2008,12 +2023,18 @@ document.addEventListener('pointerdown',e=>{
 });
 document.addEventListener('pointermove',e=>{
   if(!FAN.down)return;
-  if(!FAN.moved&&Math.abs(e.clientX-FAN.sx)>10){FAN.moved=true;FAN.drag=true;}
+  const up=FAN.sy-e.clientY,dx=Math.abs(e.clientX-FAN.sx);
+  if(!FAN.moved&&FAN.downId&&up>12&&up>dx){FAN.moved=true;FAN.vert=true;}
+  if(FAN.vert){FAN.dy=up;const el=document.querySelector('#r-fan .card[data-id="'+FAN.downId+'"]');if(el){el.classList.add('swiping');el.style.translate='0 '+(-Math.max(0,Math.min(up,140)))+'px';}return;}
+  if(!FAN.moved&&dx>10){FAN.moved=true;FAN.drag=true;}
   if(FAN.drag)fanSet(FAN.f0+(e.clientX-FAN.sx)/FAN.gU);
 });
 function fanUp(cancel){
   if(!FAN.down)return;
-  const tap=!cancel&&!FAN.moved&&FAN.downId&&!FAN.fresh;
+  const swipe=!cancel&&FAN.vert&&FAN.dy>45&&FAN.downId;
+  if(FAN.vert){const el=document.querySelector('#r-fan .card[data-id="'+FAN.downId+'"]');if(el){el.classList.remove('swiping');el.style.translate='';}}
+  const tap=swipe||(!cancel&&!FAN.moved&&FAN.downId&&!FAN.fresh);
+  FAN.vert=false;
   if(!cancel&&!FAN.moved&&!FAN.downId)P.armed=null; // a tap between or above the cards puts the card back down too
   FAN.down=false;FAN.drag=false;FAN.f=null;
   if(tap)cardTap(FAN.downId); // a second press on the card that's already up
