@@ -428,6 +428,49 @@ body.myturn::after{content:'';position:fixed;inset:0;pointer-events:none;z-index
 .menu .hostnow{font-size:13px;opacity:.8;padding:2px 6px}
 .hostchip{background:var(--gold);color:#111;font-weight:800;border-radius:10px;padding:1px 8px;font-size:13px;margin-left:6px;white-space:nowrap}
 .newhost{text-align:center;gap:12px!important}.newhost .crown{font-size:64px;line-height:1}.newhost .big{font-size:26px}.newhost button{font-size:20px;width:100%}
+
+/* ---- Learn to play ---- */
+.learn{position:fixed;inset:0;z-index:9500;background:#0f2a1c;color:#fff;display:flex;flex-direction:column}
+.learn .lhd{display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(0,0,0,.35)}
+.learn .lhd b{font-size:18px;color:var(--gold);white-space:nowrap}
+.learn .ltabs{display:flex;gap:5px;overflow-x:auto;flex:1;scrollbar-width:none}
+.learn .ltabs::-webkit-scrollbar{display:none}
+.learn .ltabs button{white-space:nowrap;font-size:14px;padding:.4em .8em}
+.learn .lx{margin-left:4px}
+.learn .lbody{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.learn .lbody>*{max-width:900px;width:100%}
+.learn h2{margin:0;font-size:clamp(22px,3.2vw,40px);color:var(--gold);text-align:center}
+.learn .ltext{font-size:clamp(16px,2vw,24px);line-height:1.45}
+.learn .ltext p{margin:.4em 0}
+.learn .cue{background:rgba(232,195,90,.16);border-left:5px solid var(--gold);border-radius:8px;padding:.5em .8em;font-size:clamp(15px,1.8vw,22px)}
+.learn .cue b{color:var(--gold)}
+.learn .lft{display:flex;align-items:center;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(0,0,0,.35)}
+.learn .lft button{font-size:18px;padding:.6em 1.2em}
+.learn .lft .pg{flex:1;text-align:center;opacity:.8;font-size:15px}
+.lscene{display:flex;flex-direction:column;align-items:center;gap:8px}
+.lrow{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.lrow .card{--cw:clamp(52px,8vw,96px)}
+.lrow .cardback{--cw:clamp(40px,6vw,70px)}
+.lrow .lc{display:flex;flex-direction:column;align-items:center;gap:3px}
+.lrow .lc small{font-size:13px;font-weight:700;text-align:center;max-width:clamp(60px,9vw,110px)}
+.lrow .lc.hl .card{box-shadow:0 0 0 4px #ffd54a,0 0 16px 4px rgba(255,213,74,.6)}
+.lrow .lc.dim{opacity:.4}
+.ltable{position:relative;width:min(100%,560px);aspect-ratio:16/10;background:radial-gradient(ellipse at center,#1f6b43 0%,#154d31 70%);border-radius:50%/40%;border:4px solid #0a2416}
+.ltable .ls{position:absolute;font-weight:800;font-size:clamp(13px,1.6vw,18px);background:rgba(0,0,0,.45);padding:3px 10px;border-radius:12px;white-space:nowrap;transform:translate(-50%,-50%)}
+.ltable .ls.us{box-shadow:0 0 0 2px var(--gold)}.ltable .ls.them{box-shadow:0 0 0 2px #6fa8ff}
+.ltable .ls.turn{background:var(--gold);color:#111}
+.ltable .lp{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center}
+.ltable .lp .card{--cw:clamp(40px,6vw,70px)}
+.ltable .lp.win .card{box-shadow:0 0 0 4px #ffd54a,0 0 14px 4px rgba(255,213,74,.7)}
+.ltable .lp small{font-size:12px;font-weight:800;color:#ffd54a;text-shadow:0 1px 2px #000}
+.ltable .lmid{position:absolute;left:4%;top:4%;text-align:left;font-size:clamp(12px,1.4vw,16px);opacity:.9;background:rgba(0,0,0,.35);padding:2px 8px;border-radius:8px}
+.lbids{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.lbids i{font-style:normal;background:rgba(0,0,0,.35);border-radius:10px;padding:4px 10px;font-size:clamp(14px,1.7vw,20px);font-weight:700}
+.lbids i.hi{background:var(--gold);color:#111}.lbids i.ink{box-shadow:0 0 0 2px #ffd54a}
+.lsteps{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.lsteps span{background:rgba(0,0,0,.35);border-radius:10px;padding:6px 12px;font-weight:800;font-size:clamp(14px,1.8vw,22px)}
+.ltbl{border-collapse:collapse;margin:0 auto;font-size:clamp(14px,1.8vw,22px)}
+.ltbl td,.ltbl th{padding:4px 12px;text-align:center;border-bottom:1px solid rgba(255,255,255,.15)}
 </style>
 </head>
 <body>
@@ -1366,7 +1409,7 @@ function optsHTML(o,fn){
 function menuHTML(){
   if(!P.menu)return '';
   const host=!JOINMODE,o=host?H.opts:(P.state&&P.state.opts)||OPTS,fn=host?'hostOpt':'setOpt';
-  let h='<div class="menu">'+`<button onclick="showRules()">📖 Rules<small>how this 500 is played</small></button>`;
+  let h='<div class="menu">'+`<button onclick="showLearn(0)">🎓 Learn to play<small>new to 500? a step-by-step walkthrough</small></button><button onclick="showRules()">📖 Rules<small>how this 500 is played</small></button>`;
   if(host){
     if(H.G)h+=`<button onclick="tableReset('new')">🔄 New game<small>same players, fresh deal</small></button>`;
     h+=`<button onclick="tableReset('lobby')">🏠 Back to the lobby<small>change players, partners or house rules</small></button>`+
@@ -1578,7 +1621,8 @@ function renderHome(){
     if(last)b.push(`<button class="hb ghost" onclick="location.href=siteURL()+'?join=${esc(last)}'">↩ Rejoin table ${esc(last)}</button>`);
     b.push(`<button class="hb ${saved&&saved.seats.length?'':'pulse'}" onclick="startHost(true)">▶ Play the computer<small>Pick your card and go</small></button>`,
        `<button class="hb" onclick="startHost(true)">🪑 Start a new table<small>You get a 4-digit code for your friends</small></button>`,
-       `<button class="hb" onclick="homeJoin=true;renderHome()">🔑 Join a table<small>Type the code from a friend’s screen</small></button>`);
+       `<button class="hb" onclick="homeJoin=true;renderHome()">🔑 Join a table<small>Type the code from a friend’s screen</small></button>`,
+       `<button class="hb ghost" onclick="showLearn(0)">🎓 Learn to play<small>New to 500? Start here</small></button>`);
   }
   app.innerHTML=h+`<div class="hbs" style="--n:${b.length+(homeJoin?2:0)}">${b.join('')}</div></div>`;
   if(homeJoin){const i=document.getElementById('codein');if(i)i.focus();}
@@ -2247,6 +2291,108 @@ setInterval(()=>{ // a phone that hears nothing from the table for 7 seconds
     P.lastHost=Date.now();try{P.conn&&P.conn.close();}catch(e){}P.online=false;renderPhone();retryLater();
   }
 },1000);
+
+
+/* ============================ Learn to play 500 ============================ */
+let LEARN=0;
+const LC=id=>id==='JK'?{id:'JK',s:'JK',r:15}:{id,s:id[0],r:+id.slice(1)};
+function lCard(id,o){o=o||{};return `<div class="lc ${o.hl?'hl':''} ${o.dim?'dim':''}">${cardHTML(LC(id),{owner:'plain'})}${o.lab?`<small>${o.lab}</small>`:''}</div>`;}
+function lRow(cards){return '<div class="lrow">'+cards.map(c=>typeof c==='string'?lCard(c):lCard(c.id,c)).join('')+'</div>';}
+// a little table: seats around it, cards played in the middle (b = you, l = left, t = partner, r = right)
+function lTable(o){
+  const P0={b:[50,92],l:[8,50],t:[50,8],r:[92,50]},C0={b:[50,70],l:[30,50],t:[50,30],r:[70,50]};
+  const nm=o.names||{b:'You',l:'Doug',t:'Partner',r:'Ben'},team={b:'us',t:'us',l:'them',r:'them'};
+  let s='<div class="ltable">';
+  for(const k of ['b','l','t','r'])s+=`<div class="ls ${team[k]} ${o.turn===k?'turn':''}" style="left:${P0[k][0]}%;top:${P0[k][1]}%">${nm[k]}${o.tags&&o.tags[k]?' · '+o.tags[k]:''}</div>`;
+  for(const k in (o.play||{}))s+=`<div class="lp ${o.win===k?'win':''}" style="left:${C0[k][0]}%;top:${C0[k][1]}%">${cardHTML(LC(o.play[k]),{owner:'plain'})}${o.lab&&o.lab[k]?`<small>${o.lab[k]}</small>`:''}</div>`;
+  if(o.mid)s+=`<div class="lmid">${o.mid}</div>`;
+  return s+'</div>';
+}
+const S_=s=>suitSpan(s);
+function learnSlides(){
+  const v=(n,s)=>E.bidValue(n,s);
+  return [
+  {ch:'Goal',t:'Welcome to 500',scene:lTable({tags:{b:'gold team',t:'gold team',l:'blue team',r:'blue team'},mid:'Partners sit<br>across from each other'}),
+   x:`<p>500 is a card game for <b>four players in two teams</b>. Your partner sits across from you.</p><p>Each hand, one team <b>bids</b> how many tricks it can take, then tries to take them. Points go up when you make your bid — and down when you don’t.</p><p><b>First team to 500 points wins.</b></p>`},
+  {ch:'Goal',t:'How one hand goes',scene:'<div class="lsteps"><span>1 · Deal</span><span>2 · Bid</span><span>3 · The blind</span><span>4 · Play 10 tricks</span><span>5 · Score</span></div>',
+   x:`<p>Everybody gets <b>10 cards</b>. Five more go face down in the middle — <b>the blind</b>.</p><p>You bid, the winner picks up the blind, you play ten tricks, and the score is added up. Then the next hand is dealt.</p>`,
+   cue:`A whole game is usually 5 to 10 hands.`},
+  {ch:'Cards',t:'The deck',scene:lRow(['S4','S5','S6','S14','JK'])+'<div class="lrow">'+'<div class="cardback"></div>'.repeat(5)+'</div>',
+   x:`<p>The deck has <b>45 cards</b>: every suit runs from <b>4 up to the ace</b> (no 2s or 3s), plus <b>one joker</b>.</p><p>Ten cards each, and five in the blind.</p>`},
+  {ch:'Cards',t:'Trump: the cards that beat everything',scene:lRow([{id:'JK',lab:'1 · Joker'},{id:'H11',lab:'2 · Right bower'},{id:'D11',lab:'3 · Left bower',hl:1},{id:'H14',lab:'Ace'},{id:'H13',lab:'King'},{id:'H12',lab:'Queen'},{id:'H10',lab:'10 …'}]),
+   x:`<p>Whoever wins the bid names a <b>trump suit</b>. Any trump beats any card of another suit. Here hearts ${S_('H')} are trump.</p><p>From highest to lowest: the <b>joker</b>, the <b>right bower</b> (jack of trump), the <b>left bower</b> (the other jack of the <i>same color</i>), then ace, king, queen, 10 … down to 4.</p>`,
+   cue:`<b>Watch the left bower!</b> When hearts are trump, the jack of diamonds ${S_('D')} <i>is a heart</i>. If someone leads diamonds, you can’t follow with it — and when hearts are led, you must.`},
+  {ch:'Cards',t:'No-trump',scene:lRow([{id:'JK',lab:'the only trump',hl:1},'S14','C14','D14','H14']),
+   x:`<p>A bid can also be <b>no-trump</b> (NT): no suit is trump. The highest card of the suit led wins.</p><p>The <b>joker is the only trump</b>. You can play it only when you can’t follow suit — and if you lead it, you name its suit.</p>`},
+  {ch:'Bidding',t:'Bidding goes around once',scene:'<div class="lbids"><i>Doug: pass</i><i>Partner: 7 '+S_('S')+'</i><i class="hi">Ben: 8 '+S_('H')+'</i><i>You (dealer): ?</i></div>',
+   x:`<p>Starting left of the dealer, each player gets <b>one turn</b>: bid or pass. The dealer goes last.</p><p>A bid is a number of tricks — <b>7, 8, 9 or 10</b> — and a suit or no-trump. Each bid must <b>beat</b> the one before it.</p><p>The highest bid wins and that team must take at least that many tricks.</p>`,
+   cue:`Bidding goes around just <b>once</b>. If somebody outbids you, you don’t get another turn.`},
+  {ch:'Bidding',t:'What bids are worth',scene:'<table class="ltbl"><tr><th></th>'+E.BID_SUITS.map(s=>`<th>${S_(s)}</th>`).join('')+'</tr>'+[7,8,9,10].map(n=>`<tr><th>${n}</th>${E.BID_SUITS.map(s=>`<td>${v(n,s)}</td>`).join('')}</tr>`).join('')+'</table>',
+   x:`<p>Suits go up in value: ${S_('S')} spades, ${S_('C')} clubs, ${S_('D')} diamonds, ${S_('H')} hearts, then no-trump. A bid beats another if it’s worth more points.</p>`,
+   cue:`So <b>7 ${S_('H')}</b> (${v(7,'H')}) beats <b>7 ${S_('D')}</b> (${v(7,'D')}), and <b>8 ${S_('S')}</b> (${v(8,'S')}) beats both.`},
+  {ch:'Bidding',t:'How many tricks can I take?',scene:lRow([{id:'JK',hl:1},{id:'H11',hl:1},{id:'D11',hl:1},{id:'H14',hl:1},'H9','S14','C13','C6','D5','S4']),
+   x:`<p>Count your <b>sure tricks</b>: here the joker, both bowers and the ace of hearts are almost certain winners in hearts — that’s <b>4</b>. The ace of spades is probably <b>1 more</b>.</p><p>Then add about <b>2 for your partner</b> and <b>1 for the blind</b>: 4 + 1 + 2 + 1 = <b>8 hearts</b>.</p>`,
+   cue:`A simple rule for beginners: <b>sure tricks + 2 for partner + 1 for the blind</b>. If that’s 7 or more in one suit, you can bid.`},
+  {ch:'Bidding',t:'The inkle — a hint, not a bid',scene:'<div class="lbids"><i class="ink">Partner: inkle '+S_('H')+'</i><i>Ben: pass</i><i>You: ?</i></div>'+lRow(['H11','D11','H13','H8','S14']),
+   x:`<p>A bid of <b>6</b> is called an <b>inkle</b>. It isn’t a contract — it’s a <b>message to your partner</b> about a suit.</p><p>If nobody bids past an inkle, the cards are dealt again.</p>`,
+   cue:`<b>What an inkle usually means:</b> “I have the <b>joker</b>” or “I’m strong in this suit.” Here your partner inkled hearts and you hold both bowers — partner likely has the joker, so <b>bid hearts with confidence</b>.`},
+  {ch:'Bidding',t:'Reading the other bids',scene:'<div class="lbids"><i class="ink">Doug: inkle '+S_('S')+'</i><i>Partner: 7 '+S_('D')+'</i><i>Ben: pass</i><i>You: ?</i></div>',
+   x:`<p><b>Your partner’s bid</b> tells you his best suit. Only bid over him if you can really add tricks — you’re on the same team.</p><p><b>An opponent’s inkle</b> warns you where their strength is: expect the joker or high trump over there.</p>`,
+   cue:`If your partner already has the high bid, <b>passing is often right</b> — don’t outbid your own partner without a strong reason.`},
+  {ch:'Blind',t:'The blind: pick up 5, put down 5',scene:'<div class="lrow">'+'<div class="cardback"></div>'.repeat(5)+'</div>'+lRow(['JK','H11','H14','H12','H7',{id:'C5',dim:1,lab:'bury'},{id:'C9',dim:1,lab:'bury'},'S14',{id:'D6',dim:1,lab:'bury'},{id:'D8',dim:1,lab:'bury'}]),
+   x:`<p>The high bidder picks up the 5 blind cards, then <b>buries any 5</b> face down, so he still has 10.</p>`,
+   cue:`<b>Bury your weak side cards</b> and keep your trump. Even better, bury <b>every card of one suit</b> — then when that suit is led, you can win it with a trump.`},
+  {ch:'Play',t:'Leading and following suit',scene:lTable({play:{b:'S14',l:'S9',t:'S6',r:'S12'},win:'b',lab:{b:'led'},turn:'b',mid:''}),
+   x:`<p>The bidder leads the first card. Everyone else <b>must follow suit</b> if they can. The highest card of the suit led wins — unless someone plays a trump.</p><p>Here you led the <b>ace of spades</b> and everyone followed. You win the trick and lead again.</p>`},
+  {ch:'Play',t:'Trumping in',scene:lTable({play:{b:'C13',l:'C4',t:'H5',r:'C14'},win:'t',lab:{b:'led',t:'trump!'},mid:'Hearts are trump'}),
+   x:`<p>If you <b>can’t follow suit</b>, you may play anything — including a trump. Any trump beats any card of another suit.</p><p>Here Ben played the ace of clubs, but your partner was <b>out of clubs</b> and played a little 5 of hearts. <b>Partner wins.</b></p>`},
+  {ch:'Play',t:'The bowers in action',scene:lTable({play:{b:'H14',l:'D11',t:'H9',r:'H4'},win:'l',lab:{b:'led',l:'left bower'},mid:'Hearts are trump'}),
+   x:`<p>You led the ace of hearts — a strong trump. But Doug had the <b>left bower</b> (jack of diamonds), which counts as a heart and ranks above the ace.</p><p>Doug wins it.</p>`,
+   cue:`The ace of trump is only the <b>4th</b> best card. Until the joker and both bowers are gone, it can still lose.`},
+  {ch:'Play',t:'Pull trump early',scene:lTable({play:{b:'JK'},lab:{b:'led'},turn:'l',mid:''}),
+   x:`<p>If you won the bid, a common plan is to <b>lead trump first</b>. Each time, the others must play their trump too — this <b>pulls trump</b> out of the other team’s hands.</p><p>Once they’re out of trump, your aces and kings in other suits are safe.</p>`,
+   cue:`Defenders do the opposite: <b>save your trump</b> to stop the bidder’s winners.`},
+  {ch:'Play',t:'Help your partner',scene:lTable({play:{b:'D14',l:'D7',t:'D4'},win:'b',lab:{b:'partner winning',t:'you: throw low'},names:{b:'Partner',l:'Doug',t:'You',r:'Ben'},turn:'r'}),
+   x:`<p>When your <b>partner is already winning</b> a trick, don’t waste a high card or a trump on it — <b>throw your lowest card</b>.</p><p>Save your strong cards for tricks your team would otherwise lose.</p>`,
+   cue:`Never trump your partner’s ace.`},
+  {ch:'Play',t:'Keep count',scene:lRow([{id:'JK',lab:'out?'},{id:'H11',lab:'out?'},{id:'D11',lab:'played',dim:1},{id:'H14',lab:'played',dim:1},{id:'H13',lab:'you'}]),
+   x:`<p>There are <b>13 trump</b> in a suit game: the joker, two bowers and 10 more. Try to remember which big ones have been played.</p><p>If the joker and right bower are still out, your king of trump isn’t safe yet.</p>`,
+   cue:`Turn on the <b>Card counter</b> in the menu — it tells you how many trump are still out (never which ones).`},
+  {ch:'Play',t:'Lay it down',scene:lRow(['JK','H11','D11','H14']),
+   x:`<p>When it’s your lead and <b>nobody can beat any card you hold</b>, a <b>🃏 Lay it down</b> button appears. Show your hand and take every trick that’s left.</p>`},
+  {ch:'Scoring',t:'Making your bid',scene:'<table class="ltbl"><tr><th></th><th>Tricks</th><th>Points</th></tr><tr><td>You (bid 8 '+S_('H')+')</td><td>8</td><td><b>+'+v(8,'H')+'</b></td></tr><tr><td>Them</td><td>2</td><td><b>+20</b></td></tr></table>',
+   x:`<p>Make your bid and your team scores its <b>full value</b>. The other team scores <b>10 points for every trick</b> it took.</p><p>Take <b>all 10 tricks</b> — a slam — and you score at least <b>250</b>.</p>`},
+  {ch:'Scoring',t:'Going set',scene:'<table class="ltbl"><tr><th></th><th>Tricks</th><th>Points</th></tr><tr><td>You (bid 9 '+S_('C')+')</td><td>7</td><td><b style="color:#ff8a80">−'+v(9,'C')+'</b></td></tr><tr><td>Them</td><td>3</td><td><b>+30</b></td></tr></table>',
+   x:`<p>Fall short and you’re <b>set</b>: your team <b>loses</b> the bid’s value. You can go below zero.</p>`,
+   cue:`That’s why you count tricks before bidding. A safe 7 is better than a hopeful 9.`},
+  {ch:'Scoring',t:'Winning the game',scene:'<div class="lsteps"><span>🏆 500</span></div>',
+   x:`<p>The first team to reach <b>500 by making a bid</b> wins.</p><p>House rules you might see: <b>Walking out</b> (reaching 500 on 10-a-trick points also wins), <b>Out the back door</b> (a team at −500 loses), and <b>Nullo</b> (bid to take no tricks at all — your partner sits out).</p>`},
+  {ch:'Tips',t:'Quick cues to remember',scene:'',
+   x:`<p>🃏 An <b>inkle</b> usually means “I have the joker” or “I’m strong in this suit.”</p><p>🤝 Your <b>partner’s bid</b> is his best suit — support it rather than outbid it.</p><p>⬆️ Bidder: <b>lead trump</b> early to pull it out.</p><p>🛡️ Defender: <b>save trump</b>, and lead your side aces before the bidder can trump them.</p><p>🔄 Remember the <b>left bower</b> belongs to the trump suit.</p><p>⬇️ If partner’s winning, <b>throw low</b>.</p>`},
+  {ch:'Tips',t:'You’re ready!',scene:lRow(['JK','H11','D11']),
+   x:`<p>That’s the whole game. The best way to learn is to play — the computer will happily be your partner.</p><p>You can come back to this any time from <b>☰ Menu → 🎓 Learn to play</b>.</p>`},
+  ];
+}
+function showLearn(i){P.menu=false;try{rerender();}catch(e){}LEARN=i||0;drawLearn();}
+function closeLearn(){const el=document.getElementById('learn');if(el)el.remove();}
+function drawLearn(){
+  const L=learnSlides(),i=Math.max(0,Math.min(L.length-1,LEARN)),s=L[i];LEARN=i;
+  const chs=[...new Set(L.map(x=>x.ch))];
+  let el=document.getElementById('learn');if(!el){el=document.createElement('div');el.id='learn';el.className='learn';document.body.appendChild(el);}
+  el.innerHTML=`<div class="lhd"><b>🎓 Learn 500</b><div class="ltabs">${chs.map(c=>`<button class="${c===s.ch?'':'ghost'}" onclick="LEARN=${L.findIndex(x=>x.ch===c)};drawLearn()">${c}</button>`).join('')}</div><button class="ghost lx" onclick="closeLearn()">✕</button></div>`+
+    `<div class="lbody"><h2>${s.t}</h2>${s.scene?`<div class="lscene">${s.scene}</div>`:''}<div class="ltext">${s.x}</div>${s.cue?`<div class="cue">💡 ${s.cue}</div>`:''}</div>`+
+    `<div class="lft"><button class="ghost" onclick="LEARN--;drawLearn()" ${i===0?'disabled':''}>◀ Back</button><div class="pg">${i+1} / ${L.length}</div>`+
+    (i===L.length-1?`<button onclick="closeLearn()">Let’s play ▶</button>`:`<button class="pulse" onclick="LEARN++;drawLearn()">Next ▶</button>`)+'</div>';
+  el.querySelector('.lbody').scrollTop=0;
+  const nb=el.querySelector('.lft button:last-child');if(nb&&document.activeElement&&document.activeElement.closest&&!document.activeElement.closest('#learn'))nb.focus();
+}
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('learn'))return;
+  if(e.key==='Escape'||e.keyCode===461){closeLearn();e.preventDefault();e.stopPropagation();return;}
+  if(e.target&&e.target.tagName==='INPUT')return;
+  if(e.key==='PageDown'){LEARN++;drawLearn();e.preventDefault();}
+  if(e.key==='PageUp'){LEARN--;drawLearn();e.preventDefault();}
+},true);
 
 /* ============================ boot ============================ */
 function demoDecks(){app.innerHTML='<div class="phone scroll" style="padding:12px">'+ROSTER.map(n=>`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">${[4,5,6,7,8,9,10,11,12,13,14,15].map(r=>cardHTML({id:'x',s:r===15?'JK':(r%2?'S':'H'),r},{owner:n,style:'--cw:70px'})).join('')}</div>`).join('')+'</div>';}
