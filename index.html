@@ -384,9 +384,9 @@ button:disabled{opacity:.3;cursor:default}
 .table .btrail i{font-size:1.1vw}.center-msg .outbid{font-size:1.5vw;margin-top:.4em}
 
 /* ---- your turn: the whole screen glows gold ---- */
-body.myturn::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9000;border:7px solid #ffd54a;
-  box-shadow:inset 0 0 26px 8px rgba(255,213,74,.7);animation:turnglow 1.3s ease-in-out infinite}
-@keyframes turnglow{50%{box-shadow:inset 0 0 46px 16px rgba(255,213,74,.95);border-color:#ffe98a}}
+body.myturn::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9000;border:5px solid #ffd54a;
+  box-shadow:inset 0 0 10px 2px rgba(255,213,74,.35);animation:turnglow 1.33s ease-in-out 3}
+@keyframes turnglow{50%{box-shadow:inset 0 0 24px 7px rgba(255,213,74,.6);border-color:#ffe98a}}
 /* ---- the last trick, big enough to read ---- */
 .slt{font-size:1.12em;gap:5px;margin-top:5px}
 .slt i{font-size:1.1em;padding:2px 7px;border-radius:8px;line-height:1.35}
@@ -1123,7 +1123,7 @@ function onMsg(id,m){
     case 'shuffle':if(!G)shuffleSeats();break;
     case 'partner':if(!G)setPartner(name,m.name);break;
     case 'pair':if(!G){if(m.a&&m.b)setPartner(m.a,m.b);else H.pair=null;}break;
-    case 'opt':if(m.k==='deck'&&id!=='local')break;hostOpt(m.k,m.v,true);break;
+    case 'opt':if(m.k==='deck'&&id!=='local'&&deckChooserName()!==name)break;hostOpt(m.k,m.v,true);break;
     case 'start':startNow(!!m.three,true);break;
     case 'draw':if(G&&seat>=0)E.drawCard(G,seat);break;
     case 'cut':E.cut(G,seat,m.at);break;
@@ -1358,8 +1358,8 @@ function menuHTML(){
     h+=`<button onclick="tableReset('lobby')">🏠 Back to the lobby<small>change players, partners or house rules</small></button>`+
        `<button onclick="tableReset('all')">🧹 Clear the table<small>everybody stands up</small></button>`;
   }
-  if(host)h+=`<button onclick="nextDeck()">🃏 Deck: ${deckName(tableDeck())} ▸<small>you’re the host: one deck for the whole table — tap for the next</small></button>`;
-  else h+=`<div class="hostnow">🃏 Deck: ${deckName(tableDeck())} — the host chooses</div>`;
+  if(canChooseDeck())h+=`<button onclick="nextDeck()">🃏 Deck: ${deckName(tableDeck())} ▸<small>one deck for the whole table — tap for the next</small></button>`;
+  else h+=`<div class="hostnow">🃏 Deck: ${deckName(tableDeck())}</div>`;
   if(!host&&P.state&&P.state.me&&P.state.game!==undefined){const hn=P.state.host;
     h+=`<div class="hostnow">👑 Host: ${hn==='tv'?'the TV':N(hn)}</div><button onclick="askHost()">👑 Ask to be the host<small>the host decides</small></button>`;}
   else if(host&&!(typeof TVMOVED!=='undefined')){const me=(H.seats.find(s=>s.kind==='local')||{}).name;if(me)h+=`<div class="hostnow">👑 You’re the host</div>`;}
@@ -1438,9 +1438,10 @@ function hostLobby(){
        pairChooser(order.map(x=>x?x.name:null),H.seats)+
        `<button class="bigstart pulse" onclick="startNow()">▶ START GAME</button>`+
        `<small>${n===1?'The computer plays the other three hands. Your partner sits across from you.':n<4?'The computer fills the empty chairs.':'Everybody’s here. Partners sit across from each other.'}</small>`;
-  }else h+='<div class="step">👇 Sit down here, or invite friends to join from their phones</div>';
+  }
   h+=`<button class="invite" onclick="invite()">📨 Invite friends — table ${esc(H.code)}</button></div>`;
-  h+='<div class="deckpick">'+sampleCard(tableDeck())+`<div>${mine?'':`<button class="bigstart" onclick="askName('auto')">✋ Sit down here</button>`}<button class="ghost" onclick="nextDeck()">🃏 Deck: ${deckName(tableDeck())} ▸</button><small>One deck for the whole table</small></div></div>`;
+  if(!mine)h+='<div class="step" style="font-size:18px">Choose the deck for this table, then type your name</div><div class="showcase" id="showcase">'+ROSTER.map(nm=>`<div class="it ${tableDeck()===nm?'taken':''}" onclick="firstSit('${nm}')">${sampleCard(nm)}</div>`).join('')+'</div>';
+  else h+='<div class="deckpick">'+sampleCard(tableDeck())+`<div><button class="ghost" onclick="nextDeck()">🃏 Deck: ${deckName(tableDeck())} ▸</button><small>One deck for the whole table</small></div></div>`;
   const myIdx=order.findIndex(x=>x&&x.name===mine);
   h+='<div class="seatsblock"><h2>At the table <span class="small">gold pair vs. blue pair</span></h2><div class="seats4">';
   [0,2,1,3].forEach(i=>{
@@ -1484,7 +1485,7 @@ function pairRandom(){
 // Pick a deck, then type your own name.
 function askName(id){
   document.getElementById('modal').innerHTML=`<div class="ask" onclick="if(event.target===this)askClose()"><div class="askbox">${id==='auto'?'':`<div class="askface">${CHAR[id]}</div><div class="small">${(JOINMODE?((P.state&&P.state.seats)||[]):H.seats).some(s=>s.name===id&&s.kind==='bot')?'Taking over the computer’s chair':''}</div>`}<div class="big">What’s your name?</div>`+
-    `<input id="nmin" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="done" value="${esc(lsGet('five00-me')||'')}" onkeydown="if(event.key==='Enter')askOK('${id}')">`+
+    `<input id="nmin" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="done" value="" placeholder="Your name" onkeydown="if(event.key==='Enter')askOK('${id}')">`+
     `<div class="askbtns"><button class="ghost" onclick="askClose()">Cancel</button><button onclick="askOK('${id}')">Sit down ▶</button></div></div></div>`;
   const i=document.getElementById('nmin');i.focus();i.select();
 }
@@ -1494,6 +1495,7 @@ function askOK(id){
   if(!v){i.focus();return;}
   lsSet('five00-me',v);askClose();
   if(id==='auto'){id=freeSlot(JOINMODE?((P.state&&P.state.seats)||[]):H.seats);if(!id){(JOINMODE?flash:hostFlash)('The table is full');return;}}
+  if(P.wantDeck){const d=P.wantDeck;P.wantDeck=null;if(JOINMODE){pickDeck(id,v);setOpt('deck',d);}else{hostOpt('deck',d);sitLocal(id,v);}return;}
   if(JOINMODE)pickDeck(id,v);else sitLocal(id,v);
 }
 function hostPartner(name){const lc=conns.get('local');if(lc&&lc.seat){setPartner(lc.seat,name);update();}}
@@ -1708,13 +1710,15 @@ function simpleScreen(S,G,me){
   }else if(!me){
     h+=`<div class="pstatus">Table ${esc(S.code)}</div><div class="joinpane">`;
     if(!G){
-      if(S.seats.length<4)h+=`<button class="bigstart pulse" onclick="askName('auto')">✋ Sit down — type your name</button>`;
+      if(!S.seats.some(s=>s.kind!=='bot'))h+='<div class="step">You’re first! Choose the deck for this table:</div><div class="pick">'+ROSTER.map(n=>`<button onclick="firstSit('${n}')">${sampleCard(n)}<small>${deckName(n)}</small></button>`).join('')+'</div>';
+      else if(S.seats.length<4)h+=`<button class="bigstart pulse" onclick="askName('auto')">✋ Sit down — type your name</button>`;
       else h+='<div class="box">The table is full.</div>';
     }else{
       const chairs=G.players.map(n=>S.seats.find(s=>s.name===n)).filter(s=>s&&(s.kind==='bot'||!s.online));
       h+=chairs.length?'<div class="small">A game is going. Take a chair:</div>'+chairs.map(s=>`<button class="take" onclick="askName('${s.name}')">${s.kind==='bot'?(s.away?`🤖 ${N(s.name)}’s chair — is that you? Jump back in`:`🤖 Take over from the computer (${N(s.name)})`):`${CHAR[s.name]} ${N(s.name)} — back to my chair`}</button>`).join(''):'<div class="box">Every chair has a player. You can watch.</div>';
     }
-    h+=deckPreview()+'</div>';
+    if(G||S.seats.some(s=>s.kind!=='bot'))h+=deckPreview();
+    h+='</div>';
   }else if(!G){
     const order=S.order,myIdx=order.indexOf(me),n=S.seats.length;
     h+=`<div class="pstatus">${CHAR[me]} You’re in, ${N(me)}! Table ${esc(S.code)}</div><div class="pmain">`;
@@ -1727,6 +1731,7 @@ function simpleScreen(S,G,me){
     });
     h+=`<div class="small">🟡 pair vs 🔵 pair. Partners sit across from each other.</div><p>${n===4?`<button class="ghost" onclick="send({t:'shuffle'})">🔀 Pick partners for us</button> `:''}<button onclick="invite()">📨 Invite a friend</button></p></div>`;
     h+='<div class="box" style="text-align:left"><h3 class="center">House rules</h3>'+optsHTML(S.opts,'setOpt')+'</div>';
+    h+=`<div class="joinpane">${deckPreview()}${canChooseDeck()?`<button class="ghost" onclick="nextDeck()">🃏 Change the deck ▸</button>`:''}</div>`;
     h+=`<p class="center"><button class="ghost" onclick="forgetName()">Change my name</button></p></div>`;
   }else h+=`<div class="pstatus">${esc(statusText(G,-1))}</div><p class="center small">You’re watching this game.</p>`;
   app.innerHTML=h+'</div>';P.screen='simple';P.cache={};
@@ -2047,6 +2052,8 @@ function tableDeck(){
   const d=tableOpts().deck;if(d&&THEMES[d])return d;
   const first=tableSeats().find(s=>s.kind!=='bot');return first&&THEMES[first.name]?first.name:'plain';
 }
+function deckChooserName(){const ss=tableSeats();if(ss.some(s=>s.kind==='local'))return null;const f=ss.find(s=>s.kind!=='bot');return f?f.name:null;} // the first person to sit down
+function canChooseDeck(){if(!JOINMODE)return true;const me=P.state&&P.state.me;return !!me&&deckChooserName()===me;}
 function deckName(k){return k==='plain'?'Classic':`${CHAR[k]} ${BOTNAME[k]}’s`;}
 function nextDeck(){const all=ROSTER,cur=tableDeck(),n=all[(all.indexOf(cur)+1)%all.length];
   if(JOINMODE)setOpt('deck',n);else hostOpt('deck',n);}
@@ -2068,8 +2075,9 @@ function trickTally(G,me){
 
 
 /* ---- sitting down: the next free chair, no deck to pick ---- */
+function firstSit(d){P.wantDeck=d;askName('auto');}
 function freeSlot(seats){return ROSTER.find(n=>!seats.some(s=>s.name===n))||null;}
-function deckPreview(){return `<div class="deckprev">${sampleCard(tableDeck())}<small>This table plays with one deck:<br><b>${deckName(tableDeck())}</b> cards — the host chooses</small></div>`;}
+function deckPreview(){return `<div class="deckprev">${sampleCard(tableDeck())}<small>This table plays with one deck:<br><b>${deckName(tableDeck())}</b> cards</small></div>`;}
 
 
 setInterval(()=>{if(JOINMODE&&P.conn&&P.conn.open)try{P.conn.send({t:'ping'});}catch(e){}},1500);
